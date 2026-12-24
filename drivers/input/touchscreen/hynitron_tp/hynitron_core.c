@@ -34,7 +34,7 @@
 #include "hynitron_common.h"
 
 struct hyn_ts_data *hyn_ts_data;
-struct hyn_ts_data *gExClient;
+struct i2c_client *gExClient;
 struct proc_dir_entry *g_proc_dir;
 struct proc_dir_entry *g_update_file;
 struct task_struct *gExchandle;

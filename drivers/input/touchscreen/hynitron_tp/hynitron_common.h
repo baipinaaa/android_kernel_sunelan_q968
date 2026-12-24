@@ -121,7 +121,7 @@ struct hyn_ts_data {
 
 /* 全局（二进制 .bss） */
 extern struct hyn_ts_data *hyn_ts_data;
-extern struct hyn_ts_data *gExClient;
+extern struct i2c_client *gExClient;
 extern struct proc_dir_entry *g_proc_dir;
 extern struct proc_dir_entry *g_update_file;
 extern const struct proc_ops proc_tool_debug_fops;

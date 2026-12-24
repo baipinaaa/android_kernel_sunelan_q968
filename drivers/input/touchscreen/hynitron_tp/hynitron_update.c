@@ -410,6 +410,7 @@ int hynitron_read_fw_file(void)
 	char path[64];
 	u8 *buf;
 	int len;
+	ssize_t len_count;
 
 	pr_err("[HYN][Info]hynitron_read_fw_file enter.\n");
 

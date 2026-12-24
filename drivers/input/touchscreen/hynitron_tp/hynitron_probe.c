@@ -55,6 +55,7 @@ int hyn_ts_data_init(struct i2c_client *client)
 	pr_err("[HYN]%s: Enter\n", "hyn_ts_data_init");
 
 	ts->client = client;
+	gExClient = client;
 
 	type = ts->chip_ic_type2;
 
