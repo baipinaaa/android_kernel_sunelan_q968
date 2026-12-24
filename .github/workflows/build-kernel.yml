@@ -1,0 +1,97 @@
+name: Build Q968 5.15 kernel
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: q968-5.15-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison flex libssl-dev libelf-dev libncurses-dev \
+            python3 make gcc clang lld llvm dtc cpio kmod file zip unzip
+          clang --version
+          ld.lld --version
+          dtc --version
+
+      - name: Build kernel, DTB, DTBO and modules
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tools/build_q968.sh --defconfig 2>&1 | tee build.log
+
+      - name: Validate build outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s out_sprd/arch/arm64/boot/Image
+          test -s out_sprd/arch/arm64/boot/dts/sprd/ums9620-q968.dtb
+          test -s out_sprd/arch/arm64/boot/dts/sprd/ums9620-q968-overlay.dtbo
+          file out_sprd/arch/arm64/boot/Image
+
+          dtc -I dtb -O dts -o q968-overlay.dts out_sprd/arch/arm64/boot/dts/sprd/ums9620-q968-overlay.dtbo 2>dtc-overlay.log || { cat dtc-overlay.log; exit 1; }
+          grep -q 'Spreadtrum YQ5 Board' q968-overlay.dts
+          grep -q 'sprd,YQ5' q968-overlay.dts
+          grep -q 'hynitron@15' q968-overlay.dts
+          grep -q 'sprd,flash-ocp8137' q968-overlay.dts
+
+          dtc -I dtb -O dts -o q968-base.dts out_sprd/arch/arm64/boot/dts/sprd/ums9620-q968.dtb 2>dtc-base.log || { cat dtc-base.log; exit 1; }
+          grep -q 'qogirn6pro-backlight' q968-base.dts
+
+          count=$(find out_sprd -name '*.ko' | wc -l)
+          echo "module count: $count"
+          test "$count" -gt 0
+          for m in hynitron_ts microarray_fp musb_hdrc musb_sprd seth; do
+            test -n "$(find out_sprd -name "$m.ko" -print -quit)" || { echo "missing module: $m.ko"; exit 1; }
+          done
+
+          python3 - <<'PY'
+          from pathlib import Path
+          out = Path('out_sprd')
+          built = {p.name for p in out.rglob('*.ko')}
+          lines = []
+          for lst in ['tools/modules/q968-boot.modules', 'tools/modules/q968-vendor.modules']:
+              names = [x.strip() for x in Path(lst).read_text().splitlines() if x.strip() and not x.startswith('#')]
+              missing = [n for n in names if n not in built]
+              lines.append(f'{lst}: listed={len(names)} missing={len(missing)}')
+              if missing:
+                  lines.append('  ' + ' '.join(missing))
+          Path('modules-list-audit.txt').write_text('\n'.join(lines) + '\n')
+          print('\n'.join(lines))
+          PY
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: q968-5.15-kernel-${{ github.sha }}
+          include-hidden-files: true
+          if-no-files-found: error
+          path: |
+            out_sprd/arch/arm64/boot/Image
+            out_sprd/arch/arm64/boot/dts/sprd/ums9620-q968.dtb
+            out_sprd/arch/arm64/boot/dts/sprd/ums9620-q968-overlay.dtbo
+            out_sprd/**/*.ko
+            out_sprd/.config
+            out_sprd/System.map
+            out_sprd/modules.order
+            out_sprd/modules.builtin
+            build.log
+            q968-base.dts
+            q968-overlay.dts
+            modules-list-audit.txt
