@@ -33,6 +33,8 @@
 
 #include "hynitron_common.h"
 
+MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+
 /* 固件组：10 个 blob，顺序与 .data 里 hynitron_fw_grp 一致 */
 static const u8 cst0xx_fw[1];
 static const u8 cst2xx_fw[1];
