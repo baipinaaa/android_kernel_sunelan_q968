@@ -202,6 +202,6 @@ int hyn_exc_cmdpack(void *data);
 
 /* 初始化 */
 int hyn_platform_data_init(struct hyn_ts_data *ts);
-int hyn_ts_data_init(struct hyn_ts_data *ts);
+int hyn_ts_data_init(struct i2c_client *client);
 
 #endif /* _HYNITRON_TP_H_ */
