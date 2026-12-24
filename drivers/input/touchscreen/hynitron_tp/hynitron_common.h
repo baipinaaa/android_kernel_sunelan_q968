@@ -95,6 +95,7 @@ struct hyn_ts_data {
 	int irq;				/* +0x0ac */
 	u8 irq_num_flag;			/* +0x0b0 */
 	u8 hyn_irq_flag;			/* +0x0b3 */
+	u8 irq_flag;				/* 重建遗漏字段：vendor hyn_irq_init 赋值，未见他处读取 */
 	u8 config_chip_type;			/* +0x0b6 */
 
 	u16 chip_ic_type;			/* +0x178 */
