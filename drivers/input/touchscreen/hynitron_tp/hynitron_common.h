@@ -197,7 +197,7 @@ ssize_t hynitron_proc_read_foobar(struct file *file, char __user *buf,
 ssize_t hynitron_proc_write_foobar(struct file *file, const char __user *buf,
 				   size_t count, loff_t *ppos);
 void hyn_check_diff(u8 *buf, int len);
-long hyn_exc_cmdpack(void *data);
+int hyn_exc_cmdpack(void *data);
 
 /* 初始化 */
 int hyn_platform_data_init(struct hyn_ts_data *ts);

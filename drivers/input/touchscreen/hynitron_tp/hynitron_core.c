@@ -22,6 +22,7 @@
 
 #include <linux/module.h>
 #include <linux/kernel.h>
+#include <linux/swab.h>
 #include <linux/i2c.h>
 #include <linux/slab.h>
 #include <linux/delay.h>
@@ -176,7 +177,7 @@ int hyn_i2c_write_bytes(u8 addr, const u8 *data, u16 len, u8 addr_mode)
 		memcpy(tbuf + 1, data, len);
 		total = len + 1;
 	} else {
-		*(u16 *)tbuf = bswap16(addr);
+		*(u16 *)tbuf = swab16(addr);
 		memcpy(tbuf + 2, data, len);
 		total = len + 2;
 	}
@@ -208,7 +209,7 @@ int hyn_i2c_read_bytes(u8 addr, u8 *data, u16 len, u8 addr_mode)
 	if (addr_mode == 1)
 		tbuf[0] = addr;
 	else
-		*(u16 *)tbuf = bswap16(addr);
+		*(u16 *)tbuf = swab16(addr);
 
 	client = ts->client;
 	if (!client) {

@@ -507,7 +507,7 @@ void hyn_save_noise_log(u8 *data, int len)
 /*
  * 调试命令线程：解析 g_cmdpack，按命令类型执行 i2c 读写/复位。
  */
-long hyn_exc_cmdpack(void *data)
+int hyn_exc_cmdpack(void *data)
 {
 	struct hyn_ts_data *ts = hyn_ts_data;
 	u32 pos = 0;
